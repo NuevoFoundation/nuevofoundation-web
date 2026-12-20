@@ -29,6 +29,8 @@ export class PostComponent extends React.Component<PostProps, PostState> {
 
   public componentDidUpdate(previousProps: PostProps) {
     if (previousProps.id !== this.props.id) {
+      // Opening an article again after another one counts as a new view.
+      this.trackedId = undefined;
       void this.loadPost();
     }
   }

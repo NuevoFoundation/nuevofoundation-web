@@ -120,4 +120,23 @@ describe("WordPress article rendering", () => {
     await act(async () => { resolveFirst(post); });
     expect(views).toEqual(["/blog/post/1844 The next article | Nuevo Foundation"]);
   });
+
+  it("counts a return to an article when the user leaves another article before it loads", async () => {
+    const views: string[] = [];
+    jest.spyOn(Analytics, "trackPageView").mockImplementation(pathname => {
+      views.push(pathname);
+      return true;
+    });
+    jest.spyOn(MockWordpressService.prototype, "getPost")
+      .mockResolvedValueOnce(post)
+      .mockReturnValueOnce(new Promise<WordpressPost>(() => undefined))
+      .mockResolvedValueOnce(post);
+    const { rerender } = render(<PostComponent id="1841" />);
+    await screen.findByRole("heading", { name: "Images & layouts" });
+    rerender(<PostComponent id="1844" />);
+    await screen.findByRole("status");
+    rerender(<PostComponent id="1841" />);
+    await screen.findByRole("heading", { name: "Images & layouts" });
+    expect(views).toEqual(["/blog/post/1841", "/blog/post/1841"]);
+  });
 });

@@ -86,8 +86,9 @@ const tagSettings = (page: AnalyticsPage, pageTitle?: string) => ({
   page_referrer: page.referrer,
   ...(pageTitle ? { page_title: pageTitle } : {})
 });
+// Matches React Router, which ignores case and trailing slashes.
 export const normalizePath = (pathname: string): string =>
-  pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  pathname.toLowerCase().replace(/\/+$/, "") || "/";
 
 export function isPublicPath(pathname: string): boolean {
   const path = normalizePath(pathname);

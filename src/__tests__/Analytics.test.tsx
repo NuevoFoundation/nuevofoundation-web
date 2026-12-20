@@ -167,6 +167,21 @@ describe("RouteAnalytics", () => {
     ]);
   });
 
+  it("counts upper-case and extra-slash URLs once, like the router matches them", () => {
+    const { rerender } = render(<RouteAnalytics />);
+    const visit = (pathname: string) => {
+      mockLocation = { pathname, search: "" };
+      rerender(<RouteAnalytics />);
+    };
+
+    visit("/ABOUT-US");
+    visit("/about-us//");
+    visit("/Blog/Post/1841//");
+
+    expect(pageViews()).toEqual(["/", "/about-us"]);
+    expect(pageLocations()).toEqual(["/", "/", "/about-us", "/about-us", "/blog/post/1841"]);
+  });
+
   it("does not count a second view when only the query changes on the same page", () => {
     mockLocation = { pathname: "/", search: "?utm_source=news" };
     const { rerender } = render(<RouteAnalytics />);

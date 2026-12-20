@@ -8,7 +8,7 @@ import {
 } from "../../../helpers/Analytics";
 
 // Blog posts send their own page view once the article title has loaded.
-const BLOG_POST_PATH = /^\/blog\/post\/[^/]+\/?$/;
+const BLOG_POST_PATH = /^\/blog\/post\/[^/]+$/;
 
 export const RouteAnalytics: React.FC = () => {
   const { pathname, search } = useLocation();
@@ -21,7 +21,7 @@ export const RouteAnalytics: React.FC = () => {
   React.useEffect(() => {
     const path = normalizePath(pathname);
     // A query-only change (for example an in-page anchor link) is the same page.
-    if (path === lastTrackedPath.current || BLOG_POST_PATH.test(pathname)) {
+    if (path === lastTrackedPath.current || BLOG_POST_PATH.test(path)) {
       setAnalyticsPage(pathname, search);
     } else {
       trackPageView(pathname, search);
