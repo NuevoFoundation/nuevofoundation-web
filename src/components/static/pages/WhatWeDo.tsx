@@ -17,8 +17,6 @@ import {
   Button
 } from "react-bootstrap";
 import { PageTitle } from "../common/PageTitle";
-import { Const } from "../../../Const";
-import ReactGA from "react-ga";
 import { HashLink as Link } from 'react-router-hash-link';
 
 const Background = styled.div`
@@ -61,7 +59,6 @@ class Service {
 export class WhatWeDo extends React.Component<{}, { width: number }>  {
   constructor(props: {}) {
     super(props);
-    ReactGA.pageview(Const.WhatWeDoPage);
     this.state = {
       width: window.innerWidth,
     };

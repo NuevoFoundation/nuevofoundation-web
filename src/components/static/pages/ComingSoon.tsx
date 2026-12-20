@@ -1,7 +1,5 @@
 import * as React from "react";
 import styled from "styled-components";
-import { Const } from "../../../Const";
-import ReactGA from "react-ga";
 import { PageTitle } from "../common/PageTitle";
 
 const PageContent = styled.div`
@@ -12,10 +10,6 @@ const PageContent = styled.div`
 `
 
 export class ComingSoon extends React.Component {
-  constructor(props: {}) {
-    super(props);
-    ReactGA.pageview(Const.ComingSoonPage);
-  }
   public render() {
     return (
       <React.Fragment>

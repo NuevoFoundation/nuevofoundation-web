@@ -21,8 +21,6 @@ import FourCultureLogoImage from "../../../assets/images/home/4CultureLogo.png";
 import Earth from "../../../assets/images/home/Earth.png";
 import ArrowCircle from "../../../assets/icons/Group211.png";
 import "../../../assets/stylesheets/Home.css";
-import { Const } from "../../../Const";
-import ReactGA from "react-ga";
 import { HashLink as Link } from 'react-router-hash-link';
 import { ServiceResolver } from "../../../services/ServiceResolver";
 import { MetaDataInterface, ImpactStatInterface } from "../../../models/MetaData";
@@ -247,7 +245,6 @@ export class Home extends React.Component<{}, StatProps> {
   public apiService = new ServiceResolver().ApiService();
   constructor(props: {}) {
     super(props);
-    ReactGA.pageview(Const.RootPage);
     this.state = {
       metaData: undefined
     }

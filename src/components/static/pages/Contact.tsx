@@ -8,9 +8,7 @@ import {
   Row
 } from "react-bootstrap";
 import styled from "styled-components";
-import { Const } from '../../../Const';
 import nuviMail from "../../../assets/images/nuvimail.png"
-import ReactGA from 'react-ga';
 import "../../../assets/stylesheets/Contact.css";
 import { PageTitle } from "../common/PageTitle";
 
@@ -87,7 +85,6 @@ export class Contact extends React.Component<{}, IContactState> {
       subject: '',
       submitted: false
     };
-    ReactGA.pageview(Const.ContactPage);
   }
 
   public handleName = (e: any) => {

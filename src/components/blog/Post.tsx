@@ -4,7 +4,7 @@ import { ServiceResolver } from "../../services/ServiceResolver";
 import { WordpressContentHelper } from "../../helpers/WordpressContentHelper";
 import { WordpressPost } from "../../models/WordpressPost";
 import { Const } from "../../Const";
-import ReactGA from "react-ga";
+import { trackPageView } from "../../helpers/Analytics";
 import "../../assets/stylesheets/Blog.css";
 import "../../assets/stylesheets/WordpressContent.css";
 
@@ -21,6 +21,7 @@ export class PostComponent extends React.Component<PostProps, PostState> {
   public wordpressService = new ServiceResolver().WordpressService();
   public state: PostState = { post: null, status: "loading" };
   private requestId = 0;
+  private trackedId?: string;
 
   public componentDidMount() {
     void this.loadPost();
@@ -48,7 +49,6 @@ export class PostComponent extends React.Component<PostProps, PostState> {
       return;
     }
 
-    ReactGA.pageview(Const.BlogPost.replace(":id", id));
     try {
       const post = await this.wordpressService.getPost(id);
       if (requestId !== this.requestId) {
@@ -57,19 +57,32 @@ export class PostComponent extends React.Component<PostProps, PostState> {
 
       if (!post.ID || (post.status && post.status !== "publish")) {
         this.setState({ status: "not-found" });
+        this.trackView(id);
         return;
       }
 
       document.title = `${WordpressContentHelper.getPlainText(post.title)} | Nuevo Foundation`;
       this.setState({ post, status: "ready" });
+      this.trackView(id);
     } catch (error: unknown) {
       if (requestId === this.requestId) {
         this.setState({
           status: WordpressContentHelper.isMissingPost(error) ? "not-found" : "error"
         });
+        this.trackView(id);
       }
     }
   };
+
+  // Sent after the title is known so analytics reports the article name.
+  // A retry of the same article is not counted again.
+  private trackView(id: string) {
+    if (this.trackedId === id) {
+      return;
+    }
+    this.trackedId = id;
+    trackPageView(Const.BlogPost.replace(":id", id), window.location.search);
+  }
 
   public render() {
     const { post, status } = this.state;

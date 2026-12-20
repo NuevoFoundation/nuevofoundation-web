@@ -18,7 +18,6 @@ jest.mock("react-router-dom", () => ({
   useLocation: () => ({ pathname: mockPathname })
 }));
 jest.mock("../assets/logos/Logo_long.svg", () => "logo.svg");
-jest.mock("react-ga", () => ({ pageview: jest.fn() }));
 
 describe("Components Tests", () => {
   it("renders basic components without errors", () => {
