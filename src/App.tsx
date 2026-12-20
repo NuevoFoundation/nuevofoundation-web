@@ -16,7 +16,6 @@ import {
 import { VirtualSessions } from "./components/virtualSessions/VirtualSessions";
 import { Blog } from "./components/static/pages";
 import { Const } from "./Const";
-import ReactGA from "react-ga";
 import {
   AuthContext,
   memberAuthenticated as memberAuthenticatedContext,
@@ -33,6 +32,7 @@ import {
   RouteFocusManager,
   RouteMainContent
 } from "./components/static/common/RouteFocusManager";
+import { RouteAnalytics } from "./components/static/common/RouteAnalytics";
 
 interface AppState {
   memberAuthenticated: boolean;
@@ -48,12 +48,6 @@ class App extends React.Component<{}, AppState> {
   public apiService = new ServiceResolver().ApiService();
   public constructor(props: {}) {
     super(props);
-    if (
-      Const.GoogleAnalyticsTrackingId &&
-      Const.GoogleAnalyticsTrackingId.length > 0
-    ) {
-      ReactGA.initialize(Const.GoogleAnalyticsTrackingId);
-    }
 
     this.state = {
       memberAuthenticated: memberAuthenticatedContext,
@@ -113,6 +107,7 @@ class App extends React.Component<{}, AppState> {
       <React.Fragment>
         <AuthContext.Provider value={this.state}>
           <RouteFocusManager />
+          <RouteAnalytics />
           <MobileNav visible={mobileNavVisible} handleMenuClose={this.handleHamburgerIconClick} />
           <div className={mobileNavVisible ? 'app-brightness' : ''}>
             <AppContainer className={mobileNavVisible ? 'app-blur' : ''} onClick={mobileNavVisible ? this.handleHamburgerIconClick : () => { }}>

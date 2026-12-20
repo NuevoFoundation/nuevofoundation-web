@@ -7,11 +7,11 @@ import { PostComponent } from "../components/blog/Post";
 import { MockWordpressService } from "../mockServices/MockWordpressService";
 import { WordpressPost } from "../models/WordpressPost";
 import { Const } from "../Const";
+import * as Analytics from "../helpers/Analytics";
 
 jest.mock("react-router-dom", () => ({
   Link: ({ to, children }: { to: string; children: React.ReactNode }) => <a href={to}>{children}</a>
 }));
-jest.mock("react-ga", () => ({ pageview: jest.fn() }));
 
 const layout = fs.readFileSync(path.join(__dirname, "fixtures", "wordpress-layout.html"), "utf8");
 const post: WordpressPost = {
@@ -57,12 +57,14 @@ describe("WordPress article rendering", () => {
     const getPost = jest.spyOn(MockWordpressService.prototype, "getPost")
       .mockRejectedValueOnce(new Error("Unavailable"))
       .mockResolvedValueOnce(post);
+    const trackPageView = jest.spyOn(Analytics, "trackPageView").mockReturnValue(true);
     const user = userEvent.setup();
     render(<PostComponent id="1841" />);
     expect(await screen.findByRole("alert")).toHaveTextContent("We couldn't load this article");
     await user.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByRole("heading", { name: "Images & layouts" })).toBeInTheDocument();
     expect(getPost).toHaveBeenCalledTimes(2);
+    expect(trackPageView).toHaveBeenCalledTimes(1);
   });
 
   it("shows a missing-article page for a WordPress unknown_post response", async () => {
@@ -99,5 +101,42 @@ describe("WordPress article rendering", () => {
     expect(screen.queryByRole("heading", { name: "Images & layouts" })).not.toBeInTheDocument();
     expect(document.title).toBe("The next article | Nuevo Foundation");
     expect(getPost).toHaveBeenNthCalledWith(2, "1844");
+  });
+
+  it("reports one page view for the current article once its title is ready", async () => {
+    const views: string[] = [];
+    jest.spyOn(Analytics, "trackPageView").mockImplementation(pathname => {
+      views.push(`${pathname} ${document.title}`);
+      return true;
+    });
+    let resolveFirst: (value: WordpressPost) => void = () => { throw new Error("Request not started"); };
+    const firstResponse = new Promise<WordpressPost>(resolve => { resolveFirst = resolve; });
+    jest.spyOn(MockWordpressService.prototype, "getPost")
+      .mockReturnValueOnce(firstResponse)
+      .mockResolvedValueOnce({ ...post, ID: 1844, title: "The next article" });
+    const { rerender } = render(<PostComponent id="1841" />);
+    rerender(<PostComponent id="1844" />);
+    await screen.findByRole("heading", { name: "The next article" });
+    await act(async () => { resolveFirst(post); });
+    expect(views).toEqual(["/blog/post/1844 The next article | Nuevo Foundation"]);
+  });
+
+  it("counts a return to an article when the user leaves another article before it loads", async () => {
+    const views: string[] = [];
+    jest.spyOn(Analytics, "trackPageView").mockImplementation(pathname => {
+      views.push(pathname);
+      return true;
+    });
+    jest.spyOn(MockWordpressService.prototype, "getPost")
+      .mockResolvedValueOnce(post)
+      .mockReturnValueOnce(new Promise<WordpressPost>(() => undefined))
+      .mockResolvedValueOnce(post);
+    const { rerender } = render(<PostComponent id="1841" />);
+    await screen.findByRole("heading", { name: "Images & layouts" });
+    rerender(<PostComponent id="1844" />);
+    await screen.findByRole("status");
+    rerender(<PostComponent id="1841" />);
+    await screen.findByRole("heading", { name: "Images & layouts" });
+    expect(views).toEqual(["/blog/post/1841", "/blog/post/1841"]);
   });
 });

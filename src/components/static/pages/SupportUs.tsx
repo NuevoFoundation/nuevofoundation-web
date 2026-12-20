@@ -2,8 +2,6 @@ import * as React from "react";
 import styled from "styled-components";
 import "../../../assets/stylesheets/SupportUs.css";
 import { PageTitle } from "../common/PageTitle";
-import { Const } from "../../../Const";
-import ReactGA from "react-ga";
 
 const SupportUsContent = styled.div`
   display: flex;
@@ -40,10 +38,6 @@ const DonationForm = styled.iframe`
 `;
 
 export class SupportUs extends React.Component {
-  constructor(props: {}) {
-    super(props);
-    ReactGA.pageview(Const.SupportUsPage);
-  }
 
   public render() {
     return (
